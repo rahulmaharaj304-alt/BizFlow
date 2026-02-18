@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizFlow Pro - AI-Powered Business Management</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #131829;
+            --bg-tertiary: #1a1f3a;
+            --accent-primary: #00d9ff;
+            --accent-secondary: #7b2cbf;
+            --accent-success: #00f5a0;
+            --accent-warning: #ffd60a;
+            --accent-danger: #ff006e;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b2d1;
+            --text-muted: #6b7394;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glow-primary: rgba(0, 217, 255, 0.3);
+            --glow-success: rgba(0, 245, 160, 0.3);
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(123, 44, 191, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 217, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 245, 160, 0.1) 0%, transparent 50%);
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 1;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(19, 24, 41, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            animation: glow-pulse 3s ease-in-out infinite;
+            box-shadow: 0 0 20px var(--glow-primary);
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--glow-primary); }
+            50% { box-shadow: 0 0 30px var(--glow-primary), 0 0 40px var(--glow-primary); }
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .time-selector {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-tertiary);
+            padding: 0.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .time-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .time-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .time-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slide-up 0.6s ease-out backwards;
+        }
+
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .metric-card:nth-child(1) { animation-delay: 0.1s; }
+        .metric-card:nth-child(2) { animation-delay: 0.2s; }
+        .metric-card:nth-child(3) { animation-delay: 0.3s; }
+        .metric-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 20px 40px rgba(0, 217, 255, 0.15);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .metric-icon.success {
+            background: linear-gradient(135deg, rgba(0, 245, 160, 0.2), rgba(0, 245, 160, 0.1));
+            color: var(--accent-success);
+            box-shadow: 0 8px 16px rgba(0, 245, 160, 0.2);
+        }
+
+        .metric-icon.primary {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(0, 217, 255, 0.1));
+            color: var(--accent-primary);
+            box-shadow: 0 8px 16px rgba(0, 217, 255, 0.2);
+        }
+
+        .metric-icon.warning {
+            background: linear-gradient(135deg, rgba(255, 214, 10, 0.2), rgba(255, 214, 10, 0.1));
+            color: var(--accent-warning);
+            box-shadow: 0 8px 16px rgba(255, 214, 10, 0.2);
+        }
+
+        .metric-icon.danger {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.2), rgba(255, 0, 110, 0.1));
+            color: var(--accent-danger);
+            box-shadow: 0 8px 16px rgba(255, 0, 110, 0.2);
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-change.positive {
+            background: rgba(0, 245, 160, 0.1);
+            color: var(--accent-success);
+        }
+
+        .metric-change.negative {
+            background: rgba(255, 0, 110, 0.1);
+            color: var(--accent-danger);
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            animation: slide-up 0.6s ease-out 0.5s backwards;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Suggestions */
+        .suggestions-section {
+            animation: slide-up 0.6s ease-out 0.7s backwards;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-color: transparent;
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-primary);
+        }
+
+        .suggestions-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .suggestion-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .suggestion-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.1), transparent);
+            border-radius: 50%;
+            transform: translate(50%, -50%);
+        }
+
+        .suggestion-card:hover {
+            transform: translateX(8px);
+            border-left-color: var(--accent-success);
+            box-shadow: 0 20px 40px rgba(0, 217, 255, 0.15);
+        }
+
+        .suggestion-priority {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .suggestion-priority.critical {
+            background: rgba(255, 0, 110, 0.15);
+            color: var(--accent-danger);
+            border: 1px solid rgba(255, 0, 110, 0.3);
+        }
+
+        .suggestion-priority.high {
+            background: rgba(255, 214, 10, 0.15);
+            color: var(--accent-warning);
+            border: 1px solid rgba(255, 214, 10, 0.3);
+        }
+
+        .suggestion-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .suggestion-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .suggestion-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .suggestion-metric {
+            text-align: center;
+        }
+
+        .suggestion-metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .suggestion-metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .suggestion-metric-value.current {
+            color: var(--text-secondary);
+        }
+
+        .suggestion-metric-value.suggested {
+            color: var(--accent-success);
+        }
+
+        .suggestion-impact {
+            margin-bottom: 1.5rem;
+        }
+
+        .impact-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .impact-amount {
+            color: var(--accent-success);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-success), var(--accent-primary));
+            border-radius: 4px;
+            animation: progress-fill 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            transform-origin: left;
+        }
+
+        @keyframes progress-fill {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        .suggestion-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-success), #00b87c);
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 245, 160, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 245, 160, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        /* Confidence Circle */
+        .confidence-badge {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confidence-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .confidence-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-primary);
+            z-index: 1;
+        }
+
+        .confidence-label {
+            font-size: 0.625rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .suggestion-actions {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Loading Animation */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .loading {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grain"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const App = () => {
+            const [timeRange, setTimeRange] = useState('30d');
+            const [activeFilter, setActiveFilter] = useState('all');
+            const [metrics, setMetrics] = useState({
+                potential: 0,
+                suggestions: 0,
+                critical: 0,
+                confidence: 0
+            });
+
+            useEffect(() => {
+                // Animate metrics counting up
+                const targets = {
+                    potential: 7627,
+                    suggestions: 12,
+                    critical: 2,
+                    confidence: 89
+                };
+
+                const duration = 2000;
+                const steps = 60;
+                const interval = duration / steps;
+
+                let step = 0;
+                const timer = setInterval(() => {
+                    step++;
+                    const progress = step / steps;
+                    
+                    setMetrics({
+                        potential: Math.round(targets.potential * progress),
+                        suggestions: Math.round(targets.suggestions * progress),
+                        critical: Math.round(targets.critical * progress),
+                        confidence: Math.round(targets.confidence * progress)
+                    });
+
+                    if (step >= steps) clearInterval(timer);
+                }, interval);
+
+                return () => clearInterval(timer);
+            }, []);
+
+            const suggestions = [
+                {
+                    id: 1,
+                    priority: 'critical',
+                    type: 'pricing',
+                    title: 'Optimize pricing for Premium Widget',
+                    description: 'Market analysis shows you can increase price by 8% while maintaining demand. Competitor pricing and demand elasticity support this adjustment.',
+                    current: 49.99,
+                    suggested: 53.99,
+                    impact: 2840,
+                    confidence: 92
+                },
+                {
+                    id: 2,
+                    priority: 'critical',
+                    type: 'inventory',
+                    title: 'Low stock alert: Essential Tools Kit',
+                    description: 'Only 3 days of inventory remaining based on current sales velocity. Immediate reorder recommended to prevent stockout.',
+                    current: 45,
+                    suggested: 200,
+                    impact: 1250,
+                    confidence: 98
+                },
+                {
+                    id: 3,
+                    priority: 'high',
+                    type: 'cross_sell',
+                    title: 'Bundle opportunity: Toolkit + Accessories',
+                    description: '68% of toolkit buyers also purchase accessories within 30 days. Create bundle to capture this revenue immediately.',
+                    current: 0,
+                    suggested: 15,
+                    impact: 1680,
+                    confidence: 85
+                }
+            ];
+
+            const filteredSuggestions = activeFilter === 'all' 
+                ? suggestions 
+                : suggestions.filter(s => s.priority === activeFilter);
+
+            return (
+                <div className="app-container">
+                    <header>
+                        <div className="header-content">
+                            <div className="logo">
+                                <div className="logo-icon">B</div>
+                                <div className="logo-text">
+                                    <h1>BizFlow Pro</h1>
+                                    <p>AI-Powered Insights</p>
+                                </div>
+                            </div>
+                            <div className="header-actions">
+                                <div className="time-selector">
+                                    <button 
+                                        className={`time-btn ${timeRange === '7d' ? 'active' : ''}`}
+                                        onClick={() => setTimeRange('7d')}
+                                    >
+                                        7 Days
+                                    </button>
+                                    <button 
+                                        className={`time-btn ${timeRange === '30d' ? 'active' : ''}`}
+                                        onClick={() => setTimeRange('30d')}
+                                    >
+                                        30 Days
+                                    </button>
+                                    <button 
+                                        className={`time-btn ${timeRange === '90d' ? 'active' : ''}`}
+                                        onClick={() => setTimeRange('90d')}
+                                    >
+                                        90 Days
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="main-container">
+                        {/* Metrics */}
+                        <div className="metrics-grid">
+                            <MetricCard
+                                icon="💰"
+                                label="Potential Monthly Profit"
+                                value={`$${metrics.potential.toLocaleString()}`}
+                                change="+32.4%"
+                                positive={true}
+                                variant="success"
+                            />
+                            <MetricCard
+                                icon="💡"
+                                label="Active Suggestions"
+                                value={metrics.suggestions}
+                                change="+12%"
+                                positive={true}
+                                variant="primary"
+                            />
+                            <MetricCard
+                                icon="⚠️"
+                                label="Critical Actions"
+                                value={metrics.critical}
+                                change="0%"
+                                positive={false}
+                                variant="danger"
+                            />
+                            <MetricCard
+                                icon="🎯"
+                                label="Avg. Confidence"
+                                value={`${metrics.confidence}%`}
+                                change="+5.2%"
+                                positive={true}
+                                variant="warning"
+                            />
+                        </div>
+
+                        {/* Charts */}
+                        <div className="charts-grid">
+                            <div className="chart-card">
+                                <div className="chart-header">
+                                    <div>
+                                        <h3 className="chart-title">Profit Potential vs. Actual</h3>
+                                        <p className="chart-subtitle">Identify opportunity gaps</p>
+                                    </div>
+                                </div>
+                                <ProfitChart />
+                            </div>
+                            <div className="chart-card">
+                                <div className="chart-header">
+                                    <div>
+                                        <h3 className="chart-title">Suggestions by Type</h3>
+                                        <p className="chart-subtitle">Focus areas</p>
+                                    </div>
+                                </div>
+                                <TypeDistribution />
+                            </div>
+                        </div>
+
+                        {/* Suggestions */}
+                        <div className="suggestions-section">
+                            <div className="section-header">
+                                <h2 className="section-title">
+                                    Top Priority Suggestions
+                                </h2>
+                                <div className="filter-group">
+                                    <button 
+                                        className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
+                                        onClick={() => setActiveFilter('all')}
+                                    >
+                                        All
+                                    </button>
+                                    <button 
+                                        className={`filter-btn ${activeFilter === 'critical' ? 'active' : ''}`}
+                                        onClick={() => setActiveFilter('critical')}
+                                    >
+                                        Critical
+                                    </button>
+                                    <button 
+                                        className={`filter-btn ${activeFilter === 'high' ? 'active' : ''}`}
+                                        onClick={() => setActiveFilter('high')}
+                                    >
+                                        High
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="suggestions-grid">
+                                {filteredSuggestions.map((suggestion, index) => (
+                                    <SuggestionCard key={suggestion.id} suggestion={suggestion} delay={index * 0.1} />
+                                ))}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const MetricCard = ({ icon, label, value, change, positive, variant }) => (
+            <div className="metric-card">
+                <div className="metric-header">
+                    <div className={`metric-icon ${variant}`}>{icon}</div>
+                    <div className={`metric-change ${positive ? 'positive' : 'negative'}`}>
+                        {positive ? '↑' : '↓'} {change}
+                    </div>
+                </div>
+                <div className="metric-label">{label}</div>
+                <div className="metric-value">{value}</div>
+            </div>
+        );
+
+        const SuggestionCard = ({ suggestion, delay }) => {
+            const [accepted, setAccepted] = useState(false);
+
+            const handleAccept = () => {
+                setAccepted(true);
+                setTimeout(() => {
+                    alert(`Implementing: ${suggestion.title}`);
+                }, 500);
+            };
+
+            return (
+                <div className="suggestion-card" style={{ animationDelay: `${0.7 + delay}s` }}>
+                    <span className={`suggestion-priority ${suggestion.priority}`}>
+                        {suggestion.priority === 'critical' ? '🔴' : '🟡'} {suggestion.priority}
+                    </span>
+                    
+                    <ConfidenceBadge value={suggestion.confidence} />
+                    
+                    <h3 className="suggestion-title">{suggestion.title}</h3>
+                    <p className="suggestion-description">{suggestion.description}</p>
+
+                    <div className="suggestion-metrics">
+                        <div className="suggestion-metric">
+                            <div className="suggestion-metric-label">Current</div>
+                            <div className="suggestion-metric-value current">
+                                ${suggestion.current.toLocaleString()}
+                            </div>
+                        </div>
+                        <div className="suggestion-metric">
+                            <div className="suggestion-metric-label">→</div>
+                        </div>
+                        <div className="suggestion-metric">
+                            <div className="suggestion-metric-label">Suggested</div>
+                            <div className="suggestion-metric-value suggested">
+                                ${suggestion.suggested.toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="suggestion-impact">
+                        <div className="impact-label">
+                            <span>Projected Monthly Impact</span>
+                            <span className="impact-amount">+${suggestion.impact.toLocaleString()}</span>
+                        </div>
+                        <div className="progress-bar">
+                            <div className="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div className="suggestion-actions">
+                        <button className="btn btn-primary" onClick={handleAccept}>
+                            ✓ Accept & Implement
+                        </button>
+                        <button className="btn btn-secondary">
+                            ✕ Dismiss
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const ConfidenceBadge = ({ value }) => (
+            <div className="confidence-badge">
+                <svg className="confidence-circle" width="80" height="80">
+                    <circle
+                        cx="40"
+                        cy="40"
+                        r="35"
+                        fill="none"
+                        stroke="rgba(255, 255, 255, 0.1)"
+                        strokeWidth="6"
+                    />
+                    <circle
+                        cx="40"
+                        cy="40"
+                        r="35"
+                        fill="none"
+                        stroke="var(--accent-primary)"
+                        strokeWidth="6"
+                        strokeDasharray={`${2 * Math.PI * 35}`}
+                        strokeDashoffset={`${2 * Math.PI * 35 * (1 - value / 100)}`}
+                        strokeLinecap="round"
+                        transform="rotate(-90 40 40)"
+                        style={{ transition: 'stroke-dashoffset 1.5s ease-out' }}
+                    />
+                </svg>
+                <div className="confidence-value">{value}%</div>
+                <div className="confidence-label">confident</div>
+            </div>
+        );
+
+        const ProfitChart = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const ctx = canvasRef.current.getContext('2d');
+                const gradient1 = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient1.addColorStop(0, 'rgba(0, 217, 255, 0.3)');
+                gradient1.addColorStop(1, 'rgba(0, 217, 255, 0)');
+
+                const gradient2 = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient2.addColorStop(0, 'rgba(0, 245, 160, 0.3)');
+                gradient2.addColorStop(1, 'rgba(0, 245, 160, 0)');
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [
+                            {
+                                label: 'Actual Profit',
+                                data: [12400, 13800, 15200, 14100, 16800, 18200],
+                                borderColor: 'rgba(0, 217, 255, 1)',
+                                backgroundColor: gradient1,
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 3,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Potential Profit',
+                                data: [14200, 15900, 17800, 16500, 19400, 21100],
+                                borderColor: 'rgba(0, 245, 160, 1)',
+                                backgroundColor: gradient2,
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 3,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: { color: '#a8b2d1', font: { size: 12, family: 'Outfit' } }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(26, 31, 58, 0.9)',
+                                titleColor: '#fff',
+                                bodyColor: '#a8b2d1',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                borderWidth: 1
+                            }
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#6b7394', font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#6b7394', font: { size: 11 } }
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeInOutQuart'
+                        }
+                    }
+                });
+            }, []);
+
+            return <canvas ref={canvasRef} height="300"></canvas>;
+        };
+
+        const TypeDistribution = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const ctx = canvasRef.current.getContext('2d');
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pricing', 'Inventory', 'Cross-sell', 'Cost Reduction'],
+                        datasets: [{
+                            data: [5, 3, 2, 2],
+                            backgroundColor: [
+                                'rgba(0, 217, 255, 0.8)',
+                                'rgba(0, 245, 160, 0.8)',
+                                'rgba(255, 214, 10, 0.8)',
+                                'rgba(123, 44, 191, 0.8)'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { 
+                                    color: '#a8b2d1', 
+                                    font: { size: 12, family: 'Outfit' },
+                                    padding: 15
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(26, 31, 58, 0.9)',
+                                titleColor: '#fff',
+                                bodyColor: '#a8b2d1',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                borderWidth: 1
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeInOutQuart'
+                        }
+                    }
+                });
+            }, []);
+
+            return <canvas ref={canvasRef} height="300"></canvas>;
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
